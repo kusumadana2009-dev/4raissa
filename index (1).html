@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Letters For You 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fdf6f0;
+      --rose: #c0627a;
+      --blush: #f2a7b8;
+      --cream: #fff8f2;
+      --ink: #3a2a2a;
+      --gold: #d4a96a;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Lora', Georgia, serif;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    /* Soft paper texture */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 80%, rgba(192,98,122,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(212,169,106,0.10) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(242,167,184,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    h1 {
+      position: fixed;
+      top: 28px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      color: var(--rose);
+      letter-spacing: 0.04em;
+      z-index: 10;
+      white-space: nowrap;
+      text-shadow: 0 1px 8px rgba(192,98,122,0.15);
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.8rem;
+      color: #c0a090;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 10;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* ——— FLOATING ENVELOPES ——— */
+    #scene {
+      position: fixed; inset: 0;
+      z-index: 1;
+    }
+
+    .env-wrap {
+      position: absolute;
+      animation: floatLetter var(--dur) ease-in-out infinite;
+      animation-delay: var(--delay);
+      cursor: pointer;
+      transform-origin: center;
+    }
+
+    .env-wrap:hover .envelope {
+      transform: scale(1.12) rotate(0deg);
+      filter: drop-shadow(0 8px 24px rgba(192,98,122,0.35));
+    }
+
+    .env-wrap:hover .env-heart {
+      animation: heartBeat 0.4s ease-in-out 2;
+    }
+
+    @keyframes floatLetter {
+      0%   { transform: translateY(0px) rotate(var(--rot)); }
+      40%  { transform: translateY(-18px) rotate(calc(var(--rot) + 2deg)); }
+      60%  { transform: translateY(-12px) rotate(calc(var(--rot) - 1deg)); }
+      100% { transform: translateY(0px) rotate(var(--rot)); }
+    }
+
+    .envelope {
+      width: var(--size);
+      height: calc(var(--size) * 0.72);
+      position: relative;
+      transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+    /* SVG envelope drawn with CSS */
+    .env-body {
+      width: 100%; height: 100%;
+      background: var(--env-color, #fff8f2);
+      border-radius: 4px;
+      border: 1.5px solid rgba(192,98,122,0.25);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(192,98,122,0.12), 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 55%;
+      clip-path: polygon(0 0, 50% 62%, 100% 0);
+      background: var(--flap-color, #f9e8ed);
+      border-bottom: 1px solid rgba(192,98,122,0.18);
+    }
+
+    .env-left {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 50%; height: 100%;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      background: rgba(240,220,225,0.4);
+    }
+
+    .env-right {
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 50%; height: 100%;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+      background: rgba(230,210,218,0.4);
+    }
+
+    .env-heart {
+      position: absolute;
+      top: 55%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: calc(var(--size) * 0.22);
+      line-height: 1;
+      filter: drop-shadow(0 1px 3px rgba(192,98,122,0.4));
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.3); }
+    }
+
+    /* ——— MODAL ——— */
+    #overlay {
+      position: fixed; inset: 0;
+      background: rgba(58, 42, 42, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    #overlay.open { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    #modal {
+      background: var(--cream);
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 48px 40px 40px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(58,42,42,0.25), 0 2px 8px rgba(192,98,122,0.15);
+      animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      border: 1px solid rgba(192,98,122,0.15);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75) translateY(20px); opacity: 0; }
+      to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Decorative corner roses */
+    #modal::before, #modal::after {
+      content: '❀';
+      position: absolute;
+      font-size: 1.1rem;
+      color: var(--blush);
+      opacity: 0.6;
+    }
+    #modal::before { top: 14px; left: 18px; }
+    #modal::after  { bottom: 14px; right: 18px; }
+
+    .modal-icon {
+      font-size: 2.6rem;
+      margin-bottom: 16px;
+      display: block;
+      animation: iconEntrance 0.5s 0.2s both;
+    }
+
+    @keyframes iconEntrance {
+      from { transform: scale(0) rotate(-15deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--rose);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .modal-text {
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--ink);
+      opacity: 0.88;
+    }
+
+    .modal-divider {
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blush), transparent);
+      margin: 20px auto;
+    }
+
+    .modal-close {
+      margin-top: 28px;
+      display: inline-block;
+      padding: 10px 28px;
+      background: transparent;
+      border: 1.5px solid var(--rose);
+      color: var(--rose);
+      border-radius: 40px;
+      font-family: 'Lora', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--rose);
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(192,98,122,0.3);
+    }
+
+    /* Petals falling */
+    .petal {
+      position: fixed;
+      top: -30px;
+      font-size: 1rem;
+      z-index: 0;
+      pointer-events: none;
+      animation: petalFall linear infinite;
+      opacity: 0.55;
+    }
+
+    @keyframes petalFall {
+      0%   { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.55; }
+      80%  { opacity: 0.55; }
+      100% { transform: translateY(105vh) rotate(360deg) translateX(40px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>A little something, just for you 💌</h1>
+  <div id="scene"></div>
+  <p class="hint">open a letter ✦</p>
+
+  <!-- MODAL -->
+  <div id="overlay">
+    <div id="modal">
+      <span class="modal-icon" id="modal-icon">💌</span>
+      <h2 class="modal-title" id="modal-title">A note for you</h2>
+      <div class="modal-divider"></div>
+      <p class="modal-text" id="modal-text"></p>
+      <button class="modal-close" id="close-btn">close ✦</button>
+    </div>
+  </div>
+
+  <script>
+    const messages = [
+      {
+        icon: "🌸",
+        title: "If you only knew…",
+        text: "There are moments I catch myself just thinking about you — your laugh, the way you say things — and I forget what I was even doing. You have that effect on me, effortlessly."
+      },
+      {
+        icon: "✨",
+        title: "Every single time",
+        text: "No matter how many times I see you, my heart still does that embarrassing little thing where it beats just a little faster. I don't think it'll ever stop doing that."
+      },
+      {
+        icon: "🌙",
+        title: "Late nights",
+        text: "On the nights I can't sleep, my thoughts always find their way back to you. Somehow, just thinking about you feels like the warmest, safest place to be."
+      },
+      {
+        icon: "💛",
+        title: "The honest truth",
+        text: "I didn't know someone could make ordinary moments feel like the best parts of my life — until you. Now every small thing feels like it's worth remembering."
+      },
+      {
+        icon: "🌿",
+        title: "You changed something",
+        text: "Before I knew you, I didn't notice how much lovelier everything could look. Now I find myself wishing you could see every beautiful thing I see — because somehow, they all remind me of you."
+      },
+      {
+        icon: "🌺",
+        title: "A confession",
+        text: "I think about you more than I'd ever dare to say out loud. And every single time, it still feels like the first time — a little shy, a little warm, a little wonderful."
+      },
+      {
+        icon: "🕊️",
+        title: "What I'd want you to know",
+        text: "If I could tell you one thing, it would be this: being around you feels like exhaling after holding your breath for too long. You make everything feel easier, lighter, better."
+      },
+      {
+        icon: "💌",
+        title: "Written just for you",
+        text: "I've started a hundred sentences in my head that begin with your name. None of them ever feel quite enough — because you are more than words are built to hold."
+      },
+      {
+        icon: "💫",
+        title: "My favorite kind of feeling",
+        text: "You know that feeling when a song comes on and it's just perfect for the moment? That's what it feels like every time I'm near you. Like everything finally fits."
+      },
+      {
+        icon: "🌷",
+        title: "A quiet wish",
+        text: "I hope you feel, even just for a second today, as wonderful as you make me feel every time I think of you. You deserve that warmth given right back to you."
+      },
+      {
+        icon: "🫧",
+        title: "Something I notice",
+        text: "The room changes when you walk in. The air is a little lighter, the moment a little brighter. I don't think you realize the kind of magic you carry with you."
+      },
+      {
+        icon: "🌊",
+        title: "More than I can say",
+        text: "Words feel too small sometimes. So just know — whatever these letters can't carry, my heart already has, quietly, for longer than you know."
+      },
+    ];
+
+    const envColors = [
+      { body: '#fff0f3', flap: '#fcd5dc' },
+      { body: '#fff8ee', flap: '#fde9c8' },
+      { body: '#f0f4ff', flap: '#d8e4fc' },
+      { body: '#f3fff0', flap: '#d5f5cc' },
+      { body: '#fdf4ff', flap: '#ead5fc' },
+    ];
+
+    const heartEmojis = ['💌', '💝', '💖', '💕', '💗', '🌸', '✉️', '💓'];
+    const scene = document.getElementById('scene');
+
+    function placeEnvelopes() {
+      scene.innerHTML = '';
+      const count = Math.min(messages.length, 12);
+      // Grid-ish random placement, avoid center and edges
+      const positions = [];
+      for (let i = 0; i < count; i++) {
+        let x, y, tries = 0;
+        do {
+          x = 8 + Math.random() * 84;
+          y = 12 + Math.random() * 76;
+          tries++;
+        } while (tries < 50 && positions.some(p => Math.hypot(p.x - x, p.y - y) < 11));
+        positions.push({ x, y });
+
+        const msg = messages[i];
+        const col = envColors[i % envColors.length];
+        const size = 62 + Math.random() * 34; // 62–96px
+        const rot = (Math.random() - 0.5) * 22;
+        const dur = 3.5 + Math.random() * 3;
+        const delay = -Math.random() * 6;
+        const heart = heartEmojis[i % heartEmojis.length];
+
+        const wrap = document.createElement('div');
+        wrap.className = 'env-wrap';
+        wrap.style.cssText = `
+          left: ${x}%; top: ${y}%;
+          --size: ${size}px;
+          --rot: ${rot}deg;
+          --dur: ${dur}s;
+          --delay: ${delay}s;
+          --env-color: ${col.body};
+          --flap-color: ${col.flap};
+          transform: rotate(${rot}deg);
+        `;
+        wrap.innerHTML = `
+          <div class="envelope">
+            <div class="env-body">
+              <div class="env-left"></div>
+              <div class="env-right"></div>
+              <div class="env-flap"></div>
+              <span class="env-heart">${heart}</span>
+            </div>
+          </div>
+        `;
+        wrap.addEventListener('click', () => openModal(msg));
+        scene.appendChild(wrap);
+      }
+    }
+
+    function openModal(msg) {
+      document.getElementById('modal-icon').textContent = msg.icon;
+      document.getElementById('modal-title').textContent = msg.title;
+      document.getElementById('modal-text').textContent = msg.text;
+      document.getElementById('overlay').classList.add('open');
+    }
+
+    document.getElementById('close-btn').addEventListener('click', () => {
+      document.getElementById('overlay').classList.remove('open');
+    });
+    document.getElementById('overlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('overlay'))
+        document.getElementById('overlay').classList.remove('open');
+    });
+
+    // Falling petals
+    const petalChars = ['🌸', '✿', '❀', '🌺', '❁'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('span');
+      p.className = 'petal';
+      p.textContent = petalChars[i % petalChars.length];
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        font-size: ${0.7 + Math.random() * 0.8}rem;
+        animation-duration: ${7 + Math.random() * 8}s;
+        animation-delay: ${-Math.random() * 12}s;
+      `;
+      document.body.appendChild(p);
+    }
+
+    placeEnvelopes();
+    window.addEventListener('resize', placeEnvelopes);
+  </script>
+</body>
+</html>
